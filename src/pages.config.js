@@ -56,6 +56,8 @@ import Consumables from './pages/Consumables';
 import Settings from './pages/Settings';
 import StudentUse from './pages/StudentUse';
 import Login from './pages/Login';
+import SetPassword from './pages/SetPassword';
+import About from './pages/About';
 import __Layout from './Layout.jsx';
 
 
@@ -67,8 +69,10 @@ export const PAGES = {
     "Chemicals": Chemicals,
     "Consumables": Consumables,
     "Settings": Settings,
+    "About": About,
     "StudentUse": StudentUse,
     "Login": Login,
+    "set-password": SetPassword,
 }
 
 export const pagesConfig = {
@@ -76,4 +80,3 @@ export const pagesConfig = {
     Pages: PAGES,
     Layout: __Layout,
 };
-

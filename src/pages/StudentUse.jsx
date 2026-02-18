@@ -21,7 +21,8 @@ import {
   AlertCircle,
   Minus,
   Plus,
-  Clock
+  Clock,
+  ShieldCheck
 } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 import { isBefore, addDays } from 'date-fns';
@@ -302,68 +303,109 @@ const getItemStatus = (item) => {
   // PIN Entry Screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-slate-100 flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4 sm:p-6">
         <Toaster position="top-center" richColors />
-        
-        {/* Background decoration */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-200/30 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-indigo-200/30 rounded-full blur-3xl" />
-        </div>
-        
-        <Card className="w-full max-w-sm relative shadow-xl border-0 bg-white/95 backdrop-blur">
-          <CardHeader className="text-center pb-2 pt-8">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-600/30">
-              <img src="/logo.png" alt="System Logo" className="w-11 h-11 object-contain" />
+
+        <div className="w-full max-w-5xl rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-2xl shadow-slate-300/60 grid grid-cols-1 lg:grid-cols-2 lg:min-h-[560px]">
+          <div className="hidden lg:block relative bg-gradient-to-br from-slate-900 via-slate-800 to-blue-900 p-8 sm:p-10 lg:p-12 text-white">
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute -top-20 -right-20 w-64 h-64 bg-blue-400/20 rounded-full blur-3xl" />
+              <div className="absolute -bottom-24 -left-16 w-72 h-72 bg-cyan-300/20 rounded-full blur-3xl" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-900">GMBD MBB Lab</CardTitle>
-            <CardDescription className="text-slate-500 mt-1">Student Item Usage Portal</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5 px-6 pb-8">
-            {pinError && (
-              <Alert variant="destructive" className="py-3 border-red-200 bg-red-50">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription className="text-sm">{pinError}</AlertDescription>
-              </Alert>
-            )}
-            
-            <div>
-              <Label className="text-sm font-medium text-slate-700 mb-2 block">Enter Lab PIN</Label>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                <Input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={pinInput}
-                  onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-                  onKeyDown={(e) => e.key === 'Enter' && verifyPin()}
-                  placeholder="Enter PIN"
-                  className="pl-12 text-center text-2xl tracking-[0.5em] font-mono h-14 border-slate-200 bg-slate-50 focus:bg-white transition-colors"
-                  autoFocus
-                />
+
+            <div className="relative z-10 h-full flex flex-col">
+              <div className="w-20 h-20 rounded-2xl bg-white/10 backdrop-blur flex items-center justify-center ring-1 ring-white/20 mx-auto">
+                <img src="/logo.png" alt="System Logo" className="w-14 h-14 object-contain" />
+              </div>
+
+              <div className="mt-8">
+                <h1 className="text-3xl font-bold tracking-tight">Student Use Portal</h1>
+                <p className="mt-3 text-slate-200 max-w-md">
+                  Record real-time laboratory item usage with guided access and controlled stock updates.
+                </p>
+              </div>
+
+              <div className="mt-8 space-y-3">
+                <div className="flex items-center gap-3 text-slate-100">
+                  <FlaskConical className="w-4 h-4 text-cyan-300" />
+                  <span className="text-sm">Use chemicals with live stock validation</span>
+                </div>
+                <div className="flex items-center gap-3 text-slate-100">
+                  <Package className="w-4 h-4 text-cyan-300" />
+                  <span className="text-sm">Track consumables per student activity</span>
+                </div>
+                <div className="flex items-center gap-3 text-slate-100">
+                  <Clock className="w-4 h-4 text-cyan-300" />
+                  <span className="text-sm">Auto-logged usage history with timestamps</span>
+                </div>
+              </div>
+
+              <div className="mt-auto pt-10 flex items-center gap-2 text-xs text-slate-300">
+                <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                <span>PIN-protected student access</span>
               </div>
             </div>
+          </div>
 
-            <Button 
-              onClick={verifyPin} 
-              disabled={isVerifying || !pinInput}
-              className="w-full h-12 text-base font-semibold bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/25 transition-all duration-200 active:scale-[0.98]"
-            >
-              {isVerifying ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : (
-                'Enter Lab'
-              )}
-            </Button>
+          <div className="p-5 sm:p-8 lg:p-10 bg-white flex items-center">
+            <Card className="w-full border-0 shadow-none">
+              <CardHeader className="space-y-2 px-0 pt-0 text-left pb-3">
+                <div className="lg:hidden w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-600/30 mb-3">
+                  <img src="/logo.png" alt="System Logo" className="w-9 h-9 object-contain" />
+                </div>
+                <CardTitle className="text-2xl tracking-tight">Enter Lab Access</CardTitle>
+                <CardDescription>Use your lab PIN to continue</CardDescription>
+              </CardHeader>
+              <CardContent className="px-0 pb-0">
+                <div className="space-y-5">
+                  {pinError && (
+                    <Alert variant="destructive" className="py-3 border-red-200 bg-red-50">
+                      <AlertCircle className="h-4 w-4" />
+                      <AlertDescription className="text-sm">{pinError}</AlertDescription>
+                    </Alert>
+                  )}
 
-            <p className="text-xs text-center text-slate-400 pt-2">
-              Contact your lab administrator for access
-            </p>
-          </CardContent>
-        </Card>
-        
-        <p className="text-xs text-slate-400 mt-6">GMBD MBB Laboratory Inventory System</p>
+                  <div>
+                    <Label className="text-sm font-medium text-slate-700 mb-2 block">Lab PIN</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                      <Input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={10}
+                        value={pinInput}
+                        onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
+                        onKeyDown={(e) => e.key === 'Enter' && verifyPin()}
+                        placeholder="Enter PIN"
+                        className="pl-12 text-center text-xl sm:text-2xl tracking-[0.35em] sm:tracking-[0.5em] font-mono h-12 sm:h-14 rounded-[1.5rem] border-slate-200 bg-slate-50 focus:bg-white transition-colors"
+                        autoFocus
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    onClick={verifyPin}
+                    disabled={isVerifying || !pinInput}
+                    className="w-full h-11 rounded-[1.5rem] text-sm font-semibold text-white bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 hover:from-sky-400 hover:via-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-700/30 transition-all duration-300"
+                  >
+                    {isVerifying ? (
+                      <>
+                        <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      'Enter Lab'
+                    )}
+                  </Button>
+
+                  <p className="text-xs text-slate-400">
+                    Contact your lab administrator if you need access.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
       </div>
     );
   }

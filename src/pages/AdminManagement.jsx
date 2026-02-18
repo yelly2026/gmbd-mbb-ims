@@ -46,6 +46,7 @@ import {
   MoreHorizontal,
   Pencil,
   UserX,
+  UserCheck,
   Loader2,
   AlertTriangle
 } from 'lucide-react';
@@ -61,7 +62,6 @@ import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { createPageUrl } from '../utils';
 import { listProfiles, getProfileByUserId, updateProfileById } from '@/api/profilesDataClient';
-import { invokeEdgeFunction } from '@/lib/edgeClient';
 
 export default function AdminManagement() {
   const [profiles, setProfiles] = useState([]);
@@ -74,6 +74,7 @@ export default function AdminManagement() {
   const [selectedProfile, setSelectedProfile] = useState(null);
   const [newUserEmail, setNewUserEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isInviting, setIsInviting] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -112,17 +113,25 @@ export default function AdminManagement() {
       return;
     }
 
-    setIsSubmitting(true);
+    setIsInviting(true);
     try {
-      await invokeEdgeFunction('invite-user', { email: newUserEmail.trim() });
-      toast.success(`Invitation sent to ${newUserEmail}`);
+      const email = newUserEmail.trim();
+      const { error } = await supabase.functions.invoke('invite-admin', {
+        body: { email },
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      toast.success('Invitation sent. User will receive a magic link to set their password.');
       setNewUserEmail('');
       setShowAddDialog(false);
     } catch (error) {
       console.error('Error inviting user:', error);
-      toast.error('Failed to invite user');
+      toast.error(error?.message || 'Failed to invite user');
     } finally {
-      setIsSubmitting(false);
+      setIsInviting(false);
     }
   };
 
@@ -153,6 +162,20 @@ export default function AdminManagement() {
     } catch (error) {
       console.error('Error deactivating user:', error);
       toast.error('Failed to deactivate user');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleActivate = async (profile) => {
+    setIsSubmitting(true);
+    try {
+      await updateProfileById(profile.id, { is_active: true });
+      toast.success('User activated');
+      loadData();
+    } catch (error) {
+      console.error('Error activating user:', error);
+      toast.error('Failed to activate user');
     } finally {
       setIsSubmitting(false);
     }
@@ -295,6 +318,26 @@ export default function AdminManagement() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         )}
+                        {!isCurrentUser && !isActive && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleActivate(profile)}
+                            disabled={isSubmitting}
+                          >
+                            {isSubmitting ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Activating...
+                              </>
+                            ) : (
+                              <>
+                                <UserCheck className="w-4 h-4 mr-2" />
+                                Activate
+                              </>
+                            )}
+                          </Button>
+                        )}
                       </TableCell>
                     </TableRow>
                   );
@@ -324,17 +367,17 @@ export default function AdminManagement() {
                 value={newUserEmail}
                 onChange={(e) => setNewUserEmail(e.target.value)}
               />
+              <p className="text-sm text-slate-500 mt-2">
+                User will receive a secure magic link to set their password.
+              </p>
             </div>
-            <p className="text-sm text-slate-500">
-              New users will be added as "Admin" by default. You can change their role after they join.
-            </p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAddDialog(false)}>
               Cancel
             </Button>
-            <Button onClick={handleInviteUser} disabled={isSubmitting}>
-              {isSubmitting ? (
+            <Button onClick={handleInviteUser} disabled={isInviting}>
+              {isInviting ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                   Sending...

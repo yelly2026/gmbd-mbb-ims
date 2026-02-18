@@ -122,7 +122,7 @@ export default function GlobalSearch() {
           value={query}
           onChange={handleInputChange}
           onFocus={() => query && setShowDropdown(true)}
-          className="pl-9 pr-8 h-9 bg-slate-50 border-slate-200 focus:bg-white"
+          className="pl-9 pr-8 h-9 rounded-[1.5rem] bg-slate-50 border-slate-200 focus:bg-white"
         />
         {query && (
           <button

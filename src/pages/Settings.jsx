@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import DatePickerInput from '@/components/ui/date-picker-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,7 +16,6 @@ import {
   Eye,
   EyeOff,
   Copy,
-  Calendar
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -63,6 +63,12 @@ export default function Settings() {
   const [profileForm, setProfileForm] = useState({
     full_name: ''
   });
+  const [securityForm, setSecurityForm] = useState({
+    current_password: '',
+    new_password: '',
+    confirm_password: '',
+  });
+  const [isSavingSecurity, setIsSavingSecurity] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -104,8 +110,12 @@ export default function Settings() {
         setLabSettings(settings);
         setPinForm((prev) => ({
           ...prev,
+          lab_pin: settings.current_pin || prev.lab_pin || readCachedPin(),
           pin_expires_at: settings.pin_expires_at ? settings.pin_expires_at.split('T')[0] : ''
         }));
+        if (settings.current_pin) {
+          writeCachedPin(settings.current_pin);
+        }
       }
     } catch (error) {
       console.error('Error loading settings:', error);
@@ -175,6 +185,67 @@ export default function Settings() {
   };
 
   const canManagePin = userProfile?.role === 'admin' || userProfile?.role === 'super_admin';
+  const needsInitialPasswordSetup = user?.user_metadata?.password_set === false;
+
+  const handleUpdatePassword = async () => {
+    const currentPassword = securityForm.current_password;
+    const newPassword = securityForm.new_password;
+    const confirmPassword = securityForm.confirm_password;
+
+    if (newPassword.length < 8) {
+      toast.error('Password must be at least 8 characters');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast.error('Passwords do not match');
+      return;
+    }
+
+    if (!needsInitialPasswordSetup && !currentPassword) {
+      toast.error('Current password is required');
+      return;
+    }
+
+    setIsSavingSecurity(true);
+    try {
+      if (!needsInitialPasswordSetup) {
+        const { error: reauthError } = await supabase.auth.signInWithPassword({
+          email: user?.email || '',
+          password: currentPassword,
+        });
+
+        if (reauthError) {
+          throw reauthError;
+        }
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+        data: {
+          ...(user?.user_metadata || {}),
+          password_set: true,
+        },
+      });
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      setSecurityForm({
+        current_password: '',
+        new_password: '',
+        confirm_password: '',
+      });
+      toast.success('Password updated successfully');
+      loadData();
+    } catch (error) {
+      console.error('Error updating password:', error);
+      toast.error(error?.message || 'Failed to update password');
+    } finally {
+      setIsSavingSecurity(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -222,6 +293,10 @@ export default function Settings() {
           <TabsTrigger value="profile">
             <User className="w-4 h-4 mr-2" />
             Profile
+          </TabsTrigger>
+          <TabsTrigger value="security">
+            <Lock className="w-4 h-4 mr-2" />
+            Security
           </TabsTrigger>
           {canManagePin && (
             <TabsTrigger value="pin">
@@ -278,6 +353,69 @@ export default function Settings() {
               <div className="flex justify-end">
                 <Button onClick={handleSaveProfile} disabled={isSaving}>
                   {isSaving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4 mr-2" />
+                      Save Changes
+                    </>
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="security">
+          <Card>
+            <CardHeader>
+              <CardTitle>Password</CardTitle>
+              <CardDescription>Update your account password</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {!needsInitialPasswordSetup && (
+                  <div className="md:col-span-2">
+                    <Label htmlFor="current_password">Current Password</Label>
+                    <Input
+                      id="current_password"
+                      type="password"
+                      value={securityForm.current_password}
+                      onChange={(e) => setSecurityForm({ ...securityForm, current_password: e.target.value })}
+                      placeholder="Enter your current password"
+                      autoComplete="current-password"
+                    />
+                  </div>
+                )}
+                <div>
+                  <Label htmlFor="new_password">New Password</Label>
+                  <Input
+                    id="new_password"
+                    type="password"
+                    value={securityForm.new_password}
+                    onChange={(e) => setSecurityForm({ ...securityForm, new_password: e.target.value })}
+                    placeholder="Minimum 8 characters"
+                    autoComplete="new-password"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="confirm_password">Confirm Password</Label>
+                  <Input
+                    id="confirm_password"
+                    type="password"
+                    value={securityForm.confirm_password}
+                    onChange={(e) => setSecurityForm({ ...securityForm, confirm_password: e.target.value })}
+                    placeholder="Re-enter new password"
+                    autoComplete="new-password"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button onClick={handleUpdatePassword} disabled={isSavingSecurity}>
+                  {isSavingSecurity ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                       Saving...
@@ -360,14 +498,12 @@ export default function Settings() {
 
                   <div>
                     <Label htmlFor="pin_expires">PIN Expiration (optional)</Label>
-                    <div className="relative mt-1">
-                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-                      <Input
+                    <div className="mt-1">
+                      <DatePickerInput
                         id="pin_expires"
-                        type="date"
                         value={pinForm.pin_expires_at}
-                        onChange={(e) => setPinForm({ ...pinForm, pin_expires_at: e.target.value })}
-                        className="pl-10"
+                        onChange={(value) => setPinForm({ ...pinForm, pin_expires_at: value })}
+                        placeholder="Select expiration date"
                       />
                     </div>
                     <p className="text-xs text-slate-500 mt-1">

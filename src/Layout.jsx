@@ -10,6 +10,7 @@ import {
   BarChart3,
   Users,
   Settings,
+  Info,
   LogOut,
   Menu,
   X,
@@ -27,7 +28,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Toaster } from 'sonner';
 import GlobalSearch from '@/components/layout/GlobalSearch';
 
-const publicPages = ['StudentUse', 'Login'];
+const publicPages = ['StudentUse', 'Login', 'set-password'];
 const bypassAuth = import.meta.env.VITE_BYPASS_AUTH === 'true';
 
 export default function Layout({ children, currentPageName }) {
@@ -35,6 +36,7 @@ export default function Layout({ children, currentPageName }) {
   const [userProfile, setUserProfile] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -94,6 +96,8 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const handleLogout = async () => {
+    setIsLoggingOut(true);
+    await new Promise((resolve) => setTimeout(resolve, 700));
     await supabase.auth.signOut();
     window.location.href = createPageUrl('Login');
   };
@@ -131,6 +135,7 @@ export default function Layout({ children, currentPageName }) {
   }
 
   navigation.push({ name: 'Settings', page: 'Settings', icon: Settings });
+  navigation.push({ name: 'About', page: 'About', icon: Info });
 
   const getInitials = (name) => {
     if (!name) return 'U';
@@ -141,6 +146,15 @@ export default function Layout({ children, currentPageName }) {
 
   return (
     <div className="min-h-screen bg-slate-50">
+      {isLoggingOut && (
+        <div className="fixed inset-0 z-[100] bg-slate-950/40 backdrop-blur-sm flex items-center justify-center">
+          <div className="relative w-24 h-24">
+            <div className="absolute inset-0 rounded-full border-4 border-slate-200/30" />
+            <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-blue-400 border-r-indigo-500 animate-spin" />
+            <div className="absolute inset-3 rounded-full border-4 border-transparent border-b-cyan-400 border-l-blue-500 animate-spin [animation-direction:reverse] [animation-duration:1.1s]" />
+          </div>
+        </div>
+      )}
       <Toaster position="top-right" richColors />
       
       {/* Mobile sidebar backdrop */}

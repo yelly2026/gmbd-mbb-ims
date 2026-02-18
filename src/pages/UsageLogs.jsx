@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import DatePickerInput from '@/components/ui/date-picker-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,7 +23,6 @@ import {
 import { 
   FileText, 
   Search, 
-  Calendar,
   User,
   FlaskConical,
   Package,
@@ -267,27 +267,19 @@ export default function UsageLogs() {
               </SelectContent>
             </Select>
 
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              <Input
-                type="date"
-                value={dateFrom}
-                onChange={(e) => setDateFrom(e.target.value)}
-                className="pl-9"
-                placeholder="From"
-              />
-            </div>
+            <DatePickerInput
+              id="usage_date_from"
+              value={dateFrom}
+              onChange={setDateFrom}
+              placeholder="From"
+            />
 
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-              <Input
-                type="date"
-                value={dateTo}
-                onChange={(e) => setDateTo(e.target.value)}
-                className="pl-9"
-                placeholder="To"
-              />
-            </div>
+            <DatePickerInput
+              id="usage_date_to"
+              value={dateTo}
+              onChange={setDateTo}
+              placeholder="To"
+            />
           </div>
           
           {hasActiveFilters && (

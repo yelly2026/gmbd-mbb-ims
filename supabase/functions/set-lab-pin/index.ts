@@ -136,12 +136,12 @@ Deno.serve(async (req: Request) => {
         .from("lab_settings")
         .update({
           lab_pin_hash: hash,
-          lab_pin_salt: null,
+          lab_pin_salt: pin,
           pin_expires_at: expiresAt,
           pin_updated_by: userId,
         })
         .eq("id", existing.id)
-        .select("id, pin_expires_at, pin_updated_by, updated_at")
+        .select("id, pin_expires_at, pin_updated_by, updated_at, lab_pin_salt")
         .single();
     } else {
       mutation = await supabaseAdmin
@@ -150,11 +150,11 @@ Deno.serve(async (req: Request) => {
           singleton: true,
           lab_name: "Lab",
           lab_pin_hash: hash,
-          lab_pin_salt: null,
+          lab_pin_salt: pin,
           pin_expires_at: expiresAt,
           pin_updated_by: userId,
         })
-        .select("id, pin_expires_at, pin_updated_by, updated_at")
+        .select("id, pin_expires_at, pin_updated_by, updated_at, lab_pin_salt")
         .single();
     }
 

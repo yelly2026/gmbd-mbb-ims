@@ -40,7 +40,7 @@ function parseBearerToken(req: Request): {
   return {
     token: match?.[1]?.trim() || null,
     hasAuthHeader,
-    hasBearerPrefix,
+    hasBearerPrefix,  
   };
 }
 
@@ -84,7 +84,7 @@ Deno.serve(async (req: Request) => {
 
     const { data, error } = await supabaseAdmin
       .from("lab_settings")
-      .select("id, pin_expires_at, pin_updated_by, updated_at, lab_pin_hash")
+      .select("id, pin_expires_at, pin_updated_by, updated_at, lab_pin_hash, lab_pin_salt")
       .eq("singleton", true)
       .order("updated_at", { ascending: false })
       .limit(1)
@@ -98,6 +98,7 @@ Deno.serve(async (req: Request) => {
       pin_updated_by: data.pin_updated_by,
       updated_at: data.updated_at,
       has_pin: Boolean(data.lab_pin_hash),
+      current_pin: data.lab_pin_salt || "",
     } : null;
 
     return jsonResponse(200, { settings });
@@ -106,4 +107,3 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(500, { error: "Unexpected server error" });
   }
 });
-

@@ -20,7 +20,7 @@ const ROOM_AREA_OPTIONS = [
   { value: 'MBB Lab', label: 'MBB Lab' },
   { value: 'RT-PCR Room', label: 'RT-PCR Room' },
   { value: 'PCR Room', label: 'PCR Room' },
-  { value: 'Isozyme Ref/Freezer', label: 'Isozyme Ref/Freezer' },
+  { value: 'Isozyme Ref', label: 'Isozyme ref' },
 ];
 
 const STORAGE_TYPE_OPTIONS = [

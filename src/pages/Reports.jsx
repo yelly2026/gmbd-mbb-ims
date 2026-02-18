@@ -132,8 +132,7 @@ export default function Reports() {
       Location: item.location || '',
       'Expiration Date': item.expiration_date || '',
       'CAS Number': item.cas_number || '',
-      Supplier: item.supplier || '',
-      'QR Code': item.qr_code_value
+      Supplier: item.supplier || ''
     }));
     exportToCSV(data, 'inventory');
   };

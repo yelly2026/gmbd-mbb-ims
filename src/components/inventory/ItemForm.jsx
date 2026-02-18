@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import DatePickerInput from '@/components/ui/date-picker-input';
 import {
   Select,
   SelectContent,
@@ -28,7 +29,7 @@ const ROOM_AREA_OPTIONS = [
   'MBB Lab',
   'RT-PCR Room',
   'PCR Room',
-  'Isozyme Ref/Freezer'
+  'Isozyme Ref'
 ];
 
 const STORAGE_TYPE_OPTIONS = [
@@ -157,17 +158,17 @@ export default function ItemForm({ open, onOpenChange, item, category, onSave })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="sm:max-w-[640px] max-h-[90vh] overflow-y-auto p-0 rounded-2xl border-slate-200 shadow-2xl [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <DialogHeader className="px-6 pt-6 pb-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white">
+          <DialogTitle className="text-xl font-semibold tracking-tight">
             {item ? 'Edit' : 'Add'} {category === 'chemical' ? 'Chemical' : 'Consumable'}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="text-slate-500">
             {item ? 'Update the item details below.' : 'Fill in the details for the new item.'}
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
               <Label htmlFor="name">Name *</Label>
@@ -236,8 +237,8 @@ export default function ItemForm({ open, onOpenChange, item, category, onSave })
             </div>
 
             {/* Storage Location Section */}
-            <div className="col-span-2 pt-2">
-              <p className="text-sm font-medium text-slate-700 mb-3 border-b pb-2">Storage Location</p>
+            <div className="col-span-2 pt-1">
+              <p className="text-sm font-semibold text-slate-700 mb-3 border-b border-slate-200 pb-2">Storage Location</p>
             </div>
 
             <div>
@@ -306,17 +307,17 @@ export default function ItemForm({ open, onOpenChange, item, category, onSave })
             {/* Chemical-specific fields */}
             {category === 'chemical' && (
               <>
-                <div className="col-span-2 pt-2">
-                  <p className="text-sm font-medium text-slate-700 mb-3 border-b pb-2">Chemical Details</p>
+                <div className="col-span-2 pt-1">
+                  <p className="text-sm font-semibold text-slate-700 mb-3 border-b border-slate-200 pb-2">Chemical Details</p>
                 </div>
 
                 <div>
                   <Label htmlFor="expiration_date">Expiration Date</Label>
-                  <Input
+                  <DatePickerInput
                     id="expiration_date"
-                    type="date"
                     value={formData.expiration_date}
-                    onChange={(e) => handleChange('expiration_date', e.target.value)}
+                    onChange={(value) => handleChange('expiration_date', value)}
+                    placeholder="Select expiration date"
                   />
                 </div>
 
@@ -332,21 +333,21 @@ export default function ItemForm({ open, onOpenChange, item, category, onSave })
 
                 <div>
                   <Label htmlFor="date_received">Date Received</Label>
-                  <Input
+                  <DatePickerInput
                     id="date_received"
-                    type="date"
                     value={formData.date_received}
-                    onChange={(e) => handleChange('date_received', e.target.value)}
+                    onChange={(value) => handleChange('date_received', value)}
+                    placeholder="Select date received"
                   />
                 </div>
 
                 <div>
                   <Label htmlFor="opened_date">Date Opened</Label>
-                  <Input
+                  <DatePickerInput
                     id="opened_date"
-                    type="date"
                     value={formData.opened_date}
-                    onChange={(e) => handleChange('opened_date', e.target.value)}
+                    onChange={(value) => handleChange('opened_date', value)}
+                    placeholder="Select opened date"
                   />
                 </div>
               </>
@@ -374,8 +375,7 @@ export default function ItemForm({ open, onOpenChange, item, category, onSave })
             </div>
 
           </div>
-
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 border-t border-slate-100 px-0 pt-4 pb-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>

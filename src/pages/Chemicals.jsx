@@ -151,7 +151,11 @@ export default function Chemicals() {
       
       const itemStatus = item.status || 'active';
       const matchesStatus = statusFilter === 'all' || itemStatus === statusFilter;
-      const matchesRoom = roomFilter === 'all' || item.room_area === roomFilter;
+      const matchesRoom = roomFilter === 'all' || (
+        roomFilter === 'Isozyme Ref'
+          ? item.room_area === 'Isozyme Ref' || item.room_area === 'Isozyme Ref/Freezer'
+          : item.room_area === roomFilter
+      );
       const matchesStorage = storageFilter === 'all' || item.storage_type === storageFilter;
       
       let matchesExpiration = true;
